@@ -48,7 +48,7 @@ Confirm all three version commands report Java 17 before building. Maven uses `J
    ```
 
    Keep the terminal running while using the app. If `.env` or a valid `JWT_SECRET` is missing, the helper prints a safe configuration error and exits. Keep `.env` untracked and never paste its contents into logs or chat.
-5. In another terminal, run `npm ci` and `npm run dev` from `frontend/`. Vite serves on port 5173 and proxies API requests to the local dev backend at `http://localhost:3434`.
+5. In another terminal, run `npm ci` and `npm run dev` from `frontend/`. Vite serves on port 5173 and proxies API requests to the local dev backend at `http://localhost:8081`.
 
 The default `docker compose up` still starts PostgreSQL only; backend and frontend are in the `app` profile.
 

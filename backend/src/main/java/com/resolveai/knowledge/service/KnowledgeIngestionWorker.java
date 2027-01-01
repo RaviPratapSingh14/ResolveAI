@@ -1,11 +1,14 @@
 package com.resolveai.knowledge.service;
 
+import com.resolveai.common.exception.ApiException;
 import com.resolveai.knowledge.entity.KnowledgeDocument;
 import com.resolveai.knowledge.repository.KnowledgeDocumentRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 
 import java.util.UUID;
 
@@ -16,8 +19,15 @@ public class KnowledgeIngestionWorker {
     private final KnowledgeDocumentRepository repository;
     private final KnowledgeVectorService vectorService;
 
+    @Value("${resolveai.knowledge.ingestion.enabled:false}")
+    private boolean ingestionEnabled;
+
     @Async
     public void process(UUID id, String text) {
+        if (!ingestionEnabled) {
+            throw new ApiException("Knowledge ingestion is disabled until the embedding model migration is validated",
+                    HttpStatus.SERVICE_UNAVAILABLE);
+        }
         KnowledgeDocument document = repository.findById(id).orElse(null);
         if (document == null) return;
         try {

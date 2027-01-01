@@ -2,15 +2,17 @@ package com.resolveai.knowledge.service;
 
 import com.resolveai.knowledge.dto.KnowledgeAnswerDto;
 import com.resolveai.knowledge.entity.KnowledgeDocument;
+import com.resolveai.common.exception.ApiException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import com.resolveai.ai.service.AiGatewayException;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
-import org.springframework.beans.factory.annotation.Value;
 
 import java.util.*;
 
@@ -21,11 +23,19 @@ public class KnowledgeVectorService {
     private static final int CHUNK_SIZE = 1400;
     private static final int OVERLAP = 180;
     private static final int MAX_RESULTS = 5;
+    @Value("${resolveai.knowledge.ingestion.enabled:false}")
+    private boolean ingestionEnabled;
+    @Value("${resolveai.knowledge.search.enabled:false}")
+    private boolean searchEnabled;
     @Value("${resolveai.rag.similarity-threshold:0.62}")
     private double similarityThreshold;
     private final ObjectProvider<VectorStore> vectorStoreProvider;
 
     public List<String> index(KnowledgeDocument source, String text) {
+        if (!ingestionEnabled) {
+            throw new ApiException("Knowledge ingestion is disabled until the embedding model migration is validated",
+                    HttpStatus.SERVICE_UNAVAILABLE);
+        }
         List<String> chunks = splitIntoChunks(text);
         List<Document> documents = new ArrayList<>(chunks.size());
         for (int i = 0; i < chunks.size(); i++) {
@@ -51,6 +61,10 @@ public class KnowledgeVectorService {
     }
 
     public List<RetrievedChunk> retrieveChunks(UUID organizationId, String question) {
+        if (!searchEnabled) {
+            throw new ApiException("Knowledge search is disabled until the embedding model migration is validated",
+                    HttpStatus.SERVICE_UNAVAILABLE);
+        }
         String filter = "organizationId == '" + organizationId + "'";
         List<Document> matches;
         try {

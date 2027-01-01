@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @Testcontainers(disabledWithoutDocker = true)
 class PostgresPgVectorMigrationIntegrationTest {
     @Container
-    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("pgvector/pgvector:pg16")
+    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("pgvector/pgvector:pg18")
             .withDatabaseName("resolveai_test")
             .withUsername("resolveai_test")
             .withPassword("integration-test-password");
@@ -44,12 +44,21 @@ class PostgresPgVectorMigrationIntegrationTest {
         Integer schemaTables = jdbc.queryForObject("""
                 SELECT count(*) FROM information_schema.tables
                 WHERE table_schema = 'public'
-                  AND table_name IN ('knowledge_documents', 'resolveai_kb_vectors')
+                  AND table_name IN (
+                    'organizations', 'users', 'tickets', 'messages', 'ai_analyses',
+                    'audit_logs', 'knowledge_documents', 'resolveai_kb_vectors'
+                  )
+                """, Integer.class);
+        Integer relationalForeignKeys = jdbc.queryForObject("""
+                SELECT count(*) FROM pg_constraint
+                WHERE contype = 'f'
+                  AND conrelid IN ('users'::regclass, 'tickets'::regclass, 'messages'::regclass)
                 """, Integer.class);
         Double distance = jdbc.queryForObject("SELECT '[1,0,0]'::vector <=> '[1,0,0]'::vector", Double.class);
 
         assertEquals(1, vectorExtension);
-        assertEquals(2, schemaTables);
+        assertEquals(8, schemaTables);
+        assertEquals(4, relationalForeignKeys);
         assertEquals(0.0, distance, 0.00001);
 
         UUID organizationId = UUID.randomUUID();

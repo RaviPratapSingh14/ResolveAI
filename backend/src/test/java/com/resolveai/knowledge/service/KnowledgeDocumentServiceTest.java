@@ -1,6 +1,7 @@
 package com.resolveai.knowledge.service;
 
 import com.resolveai.common.exception.BadRequestException;
+import com.resolveai.common.exception.ApiException;
 import com.resolveai.common.security.UserPrincipal;
 import com.resolveai.knowledge.entity.KnowledgeDocument;
 import com.resolveai.knowledge.repository.KnowledgeDocumentRepository;
@@ -10,6 +11,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.http.HttpStatus;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -54,6 +57,7 @@ class KnowledgeDocumentServiceTest {
             return document;
         });
         KnowledgeDocumentService service = new KnowledgeDocumentService(repository, ingestionWorker, vectorService);
+        ReflectionTestUtils.setField(service, "ingestionEnabled", true);
         MockMultipartFile file = new MockMultipartFile("file", "support.txt", "text/plain", "Return policy details".getBytes());
 
         var result = service.upload(file, principal());
@@ -61,6 +65,17 @@ class KnowledgeDocumentServiceTest {
         assertEquals(documentId, result.id());
         assertEquals("PROCESSING", result.status());
         verify(ingestionWorker).process(documentId, "Return policy details");
+    }
+
+    @Test
+    void rejectsValidUploadsWhileEmbeddingIngestionIsDisabled() {
+        KnowledgeDocumentService service = new KnowledgeDocumentService(repository, ingestionWorker, vectorService);
+        MockMultipartFile file = new MockMultipartFile("file", "support.txt", "text/plain", "Return policy details".getBytes());
+
+        ApiException exception = assertThrows(ApiException.class, () -> service.upload(file, principal()));
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, exception.getStatus());
+        verifyNoInteractions(repository, ingestionWorker);
+        verifyNoInteractions(vectorService);
     }
 
     private UserPrincipal principal() {

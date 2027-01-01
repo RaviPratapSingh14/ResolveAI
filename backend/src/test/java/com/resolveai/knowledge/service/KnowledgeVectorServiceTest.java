@@ -1,11 +1,13 @@
 package com.resolveai.knowledge.service;
 
+import com.resolveai.common.exception.ApiException;
 import com.resolveai.knowledge.entity.KnowledgeDocument;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.lang.reflect.Proxy;
@@ -40,8 +42,37 @@ class KnowledgeVectorServiceTest {
                 });
         when(provider.getIfAvailable()).thenReturn(vectorStore);
         KnowledgeVectorService service = new KnowledgeVectorService(provider);
+        ReflectionTestUtils.setField(service, "ingestionEnabled", true);
+        ReflectionTestUtils.setField(service, "searchEnabled", true);
         ReflectionTestUtils.setField(service, "similarityThreshold", 0.62);
         return service;
+    }
+
+    @Test
+    void refusesSearchWhenEmbeddingMigrationIsNotValidated() {
+        KnowledgeVectorService disabledService = new KnowledgeVectorService(provider);
+
+        ApiException exception = assertThrows(ApiException.class,
+                () -> disabledService.retrieveChunks(UUID.randomUUID(), "refund policy"));
+
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, exception.getStatus());
+        verifyNoInteractions(provider);
+    }
+
+    @Test
+    void refusesIndexingWhenIngestionIsDisabled() {
+        KnowledgeVectorService disabledService = new KnowledgeVectorService(provider);
+        KnowledgeDocument source = KnowledgeDocument.builder()
+                .id(UUID.randomUUID())
+                .organizationId(UUID.randomUUID())
+                .fileName("policy.txt")
+                .build();
+
+        ApiException exception = assertThrows(ApiException.class,
+                () -> disabledService.index(source, "policy text"));
+
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, exception.getStatus());
+        verifyNoInteractions(provider);
     }
 
     @Test

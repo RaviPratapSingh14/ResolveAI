@@ -36,4 +36,11 @@ class ResolveAiApplicationTests {
         assertEquals("false",
                 environment.getProperty("spring.ai.vectorstore.pgvector.initialize-schema"));
     }
+
+    @Test
+    void actuatorHealthAndProbeEndpointsAreAvailable() {
+        assertEquals(HttpStatus.OK, restTemplate.getForEntity("/actuator/health", String.class).getStatusCode());
+        assertEquals(HttpStatus.OK, restTemplate.getForEntity("/actuator/health/liveness", String.class).getStatusCode());
+        assertEquals(HttpStatus.OK, restTemplate.getForEntity("/actuator/health/readiness", String.class).getStatusCode());
+    }
 }

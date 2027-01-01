@@ -2,6 +2,7 @@ package com.resolveai.knowledge.service;
 
 import com.resolveai.common.exception.ResourceNotFoundException;
 import com.resolveai.common.exception.BadRequestException;
+import com.resolveai.common.exception.ApiException;
 import com.resolveai.common.security.UserPrincipal;
 import com.resolveai.knowledge.dto.KnowledgeDocumentDto;
 import com.resolveai.knowledge.entity.KnowledgeDocument;
@@ -12,6 +13,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -31,6 +34,9 @@ public class KnowledgeDocumentService {
     private final KnowledgeIngestionWorker ingestionWorker;
     private final KnowledgeVectorService vectorService;
 
+    @Value("${resolveai.knowledge.ingestion.enabled:false}")
+    private boolean ingestionEnabled;
+
     public KnowledgeDocumentDto upload(MultipartFile file, UserPrincipal user) {
         if (file == null || file.isEmpty()) throw new BadRequestException("Select a non-empty document to upload");
         if (file.getSize() > MAX_FILE_BYTES) throw new BadRequestException("File size must be 10 MB or less");
@@ -39,6 +45,10 @@ public class KnowledgeDocumentService {
         String extension = extension(fileName);
         if (!List.of("txt", "pdf").contains(extension)) {
             throw new BadRequestException("Supported document formats are PDF and TXT");
+        }
+        if (!ingestionEnabled) {
+            throw new ApiException("Knowledge ingestion is disabled until the embedding model migration is validated",
+                    HttpStatus.SERVICE_UNAVAILABLE);
         }
 
         try {
