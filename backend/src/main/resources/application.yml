@@ -1,0 +1,92 @@
+server:
+  port: 8081
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: resolveai-backend
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+  profiles:
+    active: dev
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+  ai:
+    model:
+      chat: google-genai
+      embedding:
+        text: google-genai
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY:unconfigured}
+        chat:
+          options:
+            model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+            temperature: 0.2
+        embedding:
+          api-key: ${GEMINI_API_KEY:unconfigured}
+          text:
+            options:
+              model: ${GEMINI_EMBEDDING_MODEL:text-embedding-004}
+              task-type: RETRIEVAL_DOCUMENT
+              dimensions: 768
+
+    vectorstore:
+      pgvector:
+        initialize-schema: false
+        remove-existing-vector-store-table: false
+        dimensions: 768
+        distance-type: COSINE_DISTANCE
+        index-type: HNSW
+        table-name: resolveai_kb_vectors
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: 1
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+      group:
+        readiness:
+          include: readinessState,db
+        liveness:
+          include: livenessState
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: method
+
+resolveai:
+  jwt:
+    secret: ${JWT_SECRET:}
+    expiration-ms: 86400000 # 24 hours
+  ai:
+    gemini:
+      model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+      enabled: ${GEMINI_ENABLED:true}
+      timeout-seconds: ${GEMINI_TIMEOUT_SECONDS:25}
+  rag:
+    similarity-threshold: ${RAG_SIMILARITY_THRESHOLD:0.62}

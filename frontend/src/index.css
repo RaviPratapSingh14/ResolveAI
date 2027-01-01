@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --ink: #172033;
+  --muted: #68748a;
+  --line: #e7ebf2;
+  --surface: #ffffff;
+  --canvas: #f5f7fb;
+  --blue: #4568e8;
+  --violet: #7458d8;
+}
+
+* { box-sizing: border-box; }
+
+@layer base {
+  body {
+    @apply bg-gray-50 text-slate-800 antialiased;
+    min-width: 320px;
+    margin: 0;
+    background: var(--canvas);
+    color: var(--ink);
+  }
+  button, input, select, textarea { font: inherit; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 3px solid rgba(69, 104, 232, .28);
+    outline-offset: 2px;
+  }
+}
+
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d9dfeb; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #bec8da; }
+
+/* Existing page classes are remapped here so the established workflows can
+   move to the light product system without changing their API-driven logic. */
+.app-content .bg-slate-900\/90,
+.app-content .bg-slate-900,
+.app-content .bg-slate-900\/80,
+.app-content .bg-slate-850,
+.app-content .bg-slate-850\/80,
+.app-content .bg-slate-850\/70,
+.app-content .bg-slate-850\/60,
+.app-content .bg-slate-850\/50,
+.app-content .bg-slate-850\/40,
+.app-content .bg-slate-800\/80,
+.app-content .bg-slate-800\/70,
+.app-content .bg-slate-800\/60,
+.app-content .bg-slate-800\/50,
+.app-content .bg-slate-800\/40 {
+  background-color: #fff !important;
+}
+.app-content .bg-slate-800,
+.app-content .bg-slate-800\/60,
+.app-content .bg-slate-700\/20 { background-color: #f3f5f9 !important; }
+.app-content .bg-slate-950 { background-color: #f8f9fc !important; }
+.app-content .border-slate-800,
+.app-content .border-slate-800\/80,
+.app-content .border-slate-800\/60,
+.app-content .border-slate-750,
+.app-content .border-slate-750\/70,
+.app-content .border-slate-750\/60,
+.app-content .border-slate-750\/40,
+.app-content .border-slate-700,
+.app-content .border-slate-700\/60 { border-color: var(--line) !important; }
+.app-content .text-white:not(svg):not(button):not([class*='bg-gradient']),
+.app-content .text-slate-100 { color: var(--ink) !important; }
+.app-content .text-slate-200 { color: #354158 !important; }
+.app-content .text-slate-300 { color: #56637a !important; }
+.app-content .text-slate-400 { color: var(--muted) !important; }
+.app-content .placeholder-slate-400::placeholder { color: #8993a6 !important; }
+.app-content .shadow-card-dark,
+.app-content .shadow-2xl { box-shadow: 0 1px 2px rgba(24, 39, 75, .04), 0 8px 24px rgba(24, 39, 75, .045) !important; }
+.app-content .glass-card,
+.app-content .glass-panel { background: #fff; border-color: var(--line); backdrop-filter: none; }
+.app-content select option { background: #fff; color: var(--ink); }
+
+.surface-card { border: 1px solid var(--line); background: var(--surface); box-shadow: 0 1px 2px rgba(24,39,75,.035), 0 8px 24px rgba(24,39,75,.035); }
+.sidebar-scroll { scrollbar-width: none; }
+.sidebar-scroll::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

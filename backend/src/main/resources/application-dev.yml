@@ -1,0 +1,29 @@
+server:
+  port: 3434
+
+spring:
+  config:
+    import: optional:file:../.env[.properties]
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5434}/${DB_NAME:resolveai_db}
+    username: ${DB_USER:resolveai}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  flyway:
+    baseline-on-migrate: true
+
+resolveai:
+  jwt:
+    secret: ${JWT_SECRET:resolveai-local-dev-secret-change-before-sharing-0001}
+  security:
+    cors:
+      allowed-origins: http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
